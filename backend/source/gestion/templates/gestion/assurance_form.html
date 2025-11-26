@@ -3,11 +3,45 @@
 {% block title %}Contrat d’assurance{% endblock %}
 
 {% block content %}
+
 <h1>{{ object.pk|default:"Nouveau contrat" }}</h1>
-<form method="post">
+<form method="post" id="assurance-form">
   {% csrf_token %}
   {{ form.as_p }}
   <button type="submit" class="btn btn-primary">Enregistrer</button>
   <a href="{% url 'assurance_list' %}" class="btn btn-secondary">Annuler</a>
 </form>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.getElementById("assurance-form");
+  const dateDebutInput = document.querySelector('input[name="date_debut"]');
+  const dateFinInput = document.querySelector('input[name="date_fin"]');
+
+  if (dateDebutInput) dateDebutInput.setAttribute("type", "date");
+  if (dateFinInput) dateFinInput.setAttribute("type", "date");
+
+  function normalizeDate(input) {
+    if (!input) return;
+    const val = input.value.trim();
+    if (!val) return;
+
+    if (val.includes("/")) {
+      const parts = val.split("/");
+      if (parts.length === 3) {
+        let [j, m, a] = parts;
+        j = j.padStart(2, "0");
+        m = m.padStart(2, "0");
+        input.value = `${a}-${m}-${j}`;
+      }
+    }
+  }
+
+  if (!form) return;
+  form.addEventListener("submit", function () {
+    normalizeDate(dateDebutInput);
+    normalizeDate(dateFinInput);
+  });
+});
+</script>
 {% endblock %}

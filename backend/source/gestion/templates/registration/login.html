@@ -1,12 +1,25 @@
 {% extends "gestion/base.html" %}
 
-{% block title %}Connexion{% endblock %}
+{% block title %}Connexion - INTIA Assurance{% endblock %}
 
 {% block content %}
-<h1>Connexion</h1>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit" class="btn btn-primary">Se connecter</button>
-</form>
+<div class="row justify-content-center">
+  <div class="col-md-4">
+    <h1 class="mb-4 text-center">INTIA ASSURANCE</h1>
+    <h3 class="mb-3 text-center">Connexion</h3>
+
+    {% if form.errors %}
+      <div class="alert alert-danger">
+        Nom d'utilisateur ou mot de passe incorrect.
+      </div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.as_p }}
+      <!-- PAS de champ hidden "next" ici -->
+      <button type="submit" class="btn btn-primary w-100 mt-2">Se connecter</button>
+    </form>
+  </div>
+</div>
 {% endblock %}

@@ -4,10 +4,41 @@
 
 {% block content %}
 <h1>{{ object.pk|default:"Nouveau client" }}</h1>
-<form method="post">
+<form method="post" id="client-form">
   {% csrf_token %}
   {{ form.as_p }}
   <button type="submit" class="btn btn-primary">Enregistrer</button>
   <a href="{% url 'client_list' %}" class="btn btn-secondary">Annuler</a>
 </form>
+
+<script>
+// Script pour corriger le format de la date de naissance avant envoi
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.getElementById("client-form");
+  const dateInput = document.querySelector('input[name="date_naissance"]');
+
+  if (!form || !dateInput) return;
+
+  // Forcer un input de type date (si le navigateur le supporte)
+  dateInput.setAttribute("type", "date");
+
+  form.addEventListener("submit", function () {
+    const val = dateInput.value.trim();
+    if (!val) return; // champ vide -> rien à faire
+
+    // Si format jj/mm/aaaa ou j/m/aaaa → convertir en aaaa-mm-jj
+    if (val.includes("/")) {
+      const parts = val.split("/");
+      if (parts.length === 3) {
+        let [j, m, a] = parts;
+        j = j.padStart(2, "0");
+        m = m.padStart(2, "0");
+        // on reconstruit en aaaa-mm-jj
+        dateInput.value = `${a}-${m}-${j}`;
+      }
+    }
+    // Si c'est déjà au format aaaa-mm-jj, on ne touche à rien
+  });
+});
+</script>
 {% endblock %}

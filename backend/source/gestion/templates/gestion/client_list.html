@@ -4,6 +4,19 @@
 
 {% block content %}
 <h1>Clients</h1>
+
+<p>
+    <a href="{% url 'home' %}" class="btn btn-outline-secondary me-2">
+        Accueil
+      </a>
+    <a href="{% url 'client_list' %}" class="btn btn-outline-secondary me-2">
+      Aller à la liste des clients
+    </a>
+    <a href="{% url 'client_list' %}" class="btn btn-outline-secondary">
+      Rafraîchir la liste des clients
+    </a>
+  </p>
+
 <a href="{% url 'client_create' %}" class="btn btn-primary mb-3">Nouveau client</a>
 
 <table class="table table-bordered">
