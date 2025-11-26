@@ -7,6 +7,22 @@
 </head>
 <body class="p-4">
 
+<nav class="mb-4 d-flex justify-content-between align-items-center">
+  <div>
+  
+  </div>
+  <div>
+    {% if user.is_authenticated %}
+      <span class="me-2">Connecté : <strong>{{ user.username }}</strong></span>
+      <form action="{% url 'logout' %}" method="post" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger btn-sm">Se déconnecter</button>
+      </form>
+    {% else %}
+   
+    {% endif %}
+  </div>
+</nav>
 
 <div class="container">
   {% block content %}{% endblock %}
