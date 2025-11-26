@@ -1,0 +1,12 @@
+{% extends "gestion/base.html" %}
+
+{% block title %}Accueil - INTIA{% endblock %}
+
+{% block content %}
+<h1>INTIA ASSURANCE</h1>
+<p>Bienvenue dans l'application de gestion des clients et contrats d’assurance.</p>
+<ul>
+  <li><a href="{% url 'client_list' %}">Gérer les clients</a></li>
+  <li><a href="{% url 'assurance_list' %}">Gérer les contrats d’assurance</a></li>
+</ul>
+{% endblock %}

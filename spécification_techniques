@@ -1,0 +1,294 @@
+## 1. Contexte et objectifs du projet
+
+La société **INTIA-ASSURANCE** souhaite disposer d’une **application web** permettant de gérer ses activités principales liées aux **clients** et aux **contrats d’assurance** (ajout, modification, suppression, consultation).  
+L’organisation comprend une **direction générale** et deux **succursales** : **INTIA-DOUALA** et **INTIA-YAOUNDÉ**.
+
+**Objectifs principaux** :  
+- **Digitaliser** la gestion des clients et des assurances.  
+- **Centraliser** les données des différentes succursales.  
+- **Sécuriser** l’accès aux informations selon le rôle (administrateur, agent, direction).  
+- Permettre une **évolution** future (ajout d’autres succursales, nouveaux types de contrats, etc.).
+
+La solution retenue est une application **web full-stack** basée sur :  
+- **Front-end** : `React.js`  
+- **Back-end** : `Django` + `Django REST Framework`  
+- **Base de données** : PostgreSQL (ou autre SGBD relationnel compatible).
+
+---
+
+## 2. Architecture générale de la solution
+
+### 2.1 Architecture logique
+
+- **Client (Front-end)** :  
+  - Application SPA (Single Page Application) en **React.js**.  
+  - Communication avec le back-end via des **API REST** (JSON).  
+  - Gestion de l’authentification par **token** (JWT ou session) stocké en mémoire sécurisée ou `localStorage` avec bonnes pratiques.
+
+- **Serveur applicatif (Back-end)** :  
+  - Framework **Django** pour la structure du projet, la gestion des modèles et de l’authentification.  
+  - **Django REST Framework (DRF)** pour exposer les **endpoints REST** consommés par le front-end.  
+  - Gestion des rôles et permissions (admin, agent, direction).
+
+- **Base de données** :  
+  - SGBD relationnel (ex. **PostgreSQL**).  
+  - Intégration via l’ORM de Django.  
+  - Modélisation des entités : `Client`, `Assurance`, `Succursale`, `Utilisateur`.
+
+### 2.2 Architecture physique (vue simplifiée)
+
+- **Utilisateur** (navigateur) → **Serveur Web Front** (React build servi via Django)  
+- **Serveur API** (Django + DRF) → **Base de données PostgreSQL**
+
+Déploiement possible sur un serveur (ou VPS) Linux, avec séparation des rôles :  
+- Un service pour le **front** (fichiers statiques React).  
+- Un service pour le **back** (Django/DRF, via Gunicorn/Uvicorn + Nginx).  
+- Un service de base de données (PostgreSQL).
+
+---
+
+## 3. Spécifications fonctionnelles
+
+### 3.1 Gestion des utilisateurs et rôles
+
+- **Types d’utilisateurs** :
+  - **Administrateur** (Direction / IT) : gestion complète (utilisateurs, succursales, paramétrage global).  
+  - **Agent** (INTIA-DOUALA, INTIA-YAOUNDÉ, etc.) : gestion des clients et contrats de sa succursale.  
+  - **Direction générale** : consultation globale (toutes succursales), rapports.
+
+- **Fonctionnalités** :
+  - Authentification (login / logout).  
+  - Gestion des **profils utilisateurs** (nom, email, rôle, succursale associée).  
+  - Contrôle d’accès basé sur les rôles (RBAC) :
+    - Un agent ne voit que les données de sa succursale.  
+    - La direction peut voir toutes les données.
+
+### 3.2 Gestion des succursales
+
+- **Entité Succursale** :
+  - Attributs : nom (`INTIA-DOUALA`, `INTIA-YAOUNDÉ`), adresse, téléphone, code.  
+- **Fonctionnalités** :
+  - Création / modification / suppression de succursales (par administrateur).  
+  - Association des clients et contrats à une succursale.
+
+### 3.3 Gestion des clients
+
+- **Entité Client** (exemples d’attributs) :
+  - Identifiant unique.  
+  - Nom, prénom, date de naissance.  
+  - Adresse, téléphone, email.  
+  - Type de client (particulier / entreprise).  
+  - Succursale d’affectation (clé étrangère vers `Succursale`).  
+  - Date de création, date de dernière modification.
+
+- **Fonctionnalités** :
+  - **Créer** un client : formulaire React, validation des champs, envoi via API POST.  
+  - **Modifier** un client : chargement des données, édition, envoi via API PUT/PATCH.  
+  - **Supprimer** un client : suppression logique (champ `actif`/`supprimé`) ou physique selon politique choisie.  
+  - **Consulter** : liste des clients, filtrage par nom, type, succursale, pagination.  
+  - Détail d’un client : informations complètes + liste de ses contrats d’assurance.
+
+### 3.4 Gestion des contrats d’assurance
+
+- **Entité Assurance** (contrat) :
+  - Identifiant unique.  
+  - Numéro de contrat.  
+  - Type d’assurance (auto, santé, habitation, etc. – paramétrable).  
+  - Date de début, date de fin.  
+  - Montant de la prime, fréquence de paiement.  
+  - Statut (actif, expiré, résilié, en attente).  
+  - Référence au **Client** (clé étrangère).  
+  - Référence à la **Succursale** (clé étrangère).  
+
+- **Fonctionnalités** :
+  - **Créer** un contrat d’assurance pour un client donné.  
+  - **Modifier** les informations d’un contrat.  
+  - **Supprimer** un contrat (logique ou physique, selon choix).  
+  - **Consulter** :
+    - Liste des contrats par client.  
+    - Liste globale filtrable par succursale, type, statut, dates.  
+  - Alerte visuelle pour contrats arrivant à échéance prochaine (front).
+
+### 3.5 Consultation et reporting
+
+- **Tableaux de bord** :
+  - Nombre de clients par succursale.  
+  - Nombre de contrats par type et par succursale.  
+  - Contrats arrivant à expiration dans une période donnée.
+
+- **Filtres et export** :
+  - Filtres sur listes (dates, statut, type, succursale).  
+  - Option d’export (CSV / Excel) des listes (optionnel / évolutif).
+
+---
+
+## 4. Modèle de données (proposition simplifiée)
+
+### 4.1 Tables principales
+
+- **Table `succursale`** :
+  - `id` (PK)  
+  - `nom`  
+  - `code`  
+  - `adresse`  
+  - `telephone`  
+
+- **Table `utilisateur`** (extension de l’utilisateur Django) :
+  - `id` (PK)  
+  - `username`, `password`, `email`  
+  - `nom`, `prenom`  
+  - `role` (ADMIN, AGENT, DIRECTION)  
+  - `succursale_id` (FK vers `succursale`, nullable pour la direction)
+
+- **Table `client`** :
+  - `id` (PK)  
+  - `nom`, `prenom`  
+  - `date_naissance`  
+  - `adresse`, `telephone`, `email`  
+  - `type_client` (PARTICULIER / ENTREPRISE)  
+  - `succursale_id` (FK vers `succursale`)  
+  - `actif` (booléen)  
+  - `date_creation`, `date_modification`
+
+- **Table `assurance`** :
+  - `id` (PK)  
+  - `numero_contrat`  
+  - `type_assurance` (AUTO, SANTE, etc.)  
+  - `date_debut`, `date_fin`  
+  - `montant_prime`, `frequence_paiement`  
+  - `statut` (ACTIF, EXPIRE, RESILIE, EN_ATTENTE)  
+  - `client_id` (FK vers `client`)  
+  - `succursale_id` (FK vers `succursale`)  
+
+---
+
+## 5. API REST (Django REST Framework)
+
+### 5.1 Principes généraux
+
+- Communication en **JSON**.  
+- Versionnage possible des routes (ex. `/api/v1/...`).  
+- Sécurisation :
+  - Authentification par **JWT** (par ex. `djangorestframework-simplejwt`) ou par sessions.  
+  - Permissions :
+    - Accès restreints par rôle.  
+    - Filtrage par succursale pour les agents.
+
+### 5.2 Endpoints principaux (exemples)
+
+- **Authentification** :
+  - `POST /api/auth/login/` : obtention du token.  
+  - `POST /api/auth/logout/` : invalidation du token (selon mécanisme).  
+  - `GET /api/auth/me/` : informations sur l’utilisateur connecté.
+
+- **Succursales** :
+  - `GET /api/succursales/` : liste des succursales.  
+  - `POST /api/succursales/` : création (admin).  
+  - `PUT/PATCH /api/succursales/{id}/`  
+  - `DELETE /api/succursales/{id}/`
+
+- **Clients** :
+  - `GET /api/clients/` : liste (filtrable par nom, succursale, etc.).  
+  - `POST /api/clients/` : création.  
+  - `GET /api/clients/{id}/` : détail.  
+  - `PUT/PATCH /api/clients/{id}/` : modification.  
+  - `DELETE /api/clients/{id}/` : suppression.
+
+- **Assurances** :
+  - `GET /api/assurances/` : liste (filtrable par client, type, statut, succursale, période).  
+  - `POST /api/assurances/` : création.  
+  - `GET /api/assurances/{id}/` : détail.  
+  - `PUT/PATCH /api/assurances/{id}/` : modification.  
+  - `DELETE /api/assurances/{id}/` : suppression.
+
+---
+
+## 6. Spécifications techniques Front-end (React.js)
+
+### 6.1 Technologies principales
+
+- **React.js** (hooks, functional components).  
+- Gestion d’état :  
+  - Soit **Redux Toolkit**, soit `React Context + useReducer`, selon complexité.  
+- **React Router** pour la navigation (login, dashboard, clients, assurances, etc.).  
+- Bibliothèque d’UI (ex. **Material UI**, **Ant Design** ou bootstrap) pour des composants standard (tableaux, formulaires, modales).
+
+### 6.2 Composants et pages principales
+
+- **Page de connexion** (`/login`)  
+- **Dashboard** (vue synthèse, stats de base).  
+- **Module Clients** :
+  - Liste des clients (table, pagination, recherche).  
+  - Formulaire de création / édition.  
+  - Page de détail client (informations + contrats).
+
+- **Module Assurances** :
+  - Liste des contrats (table filtrable).  
+  - Formulaire de création / édition.  
+  - Indicateurs de statut (couleurs / badges).
+
+- **Composants transverses** :
+  - En-tête avec informations utilisateur et succursale.  
+  - Menu latéral (navigation par module).  
+  - Gestion des notifications / messages d’erreur (toasts).
+
+---
+
+## 7. Spécifications techniques Back-end (Django)
+
+### 7.1 Structure du projet
+
+- Application Django structurée en plusieurs apps, par exemple :
+  - `users` : gestion des utilisateurs et rôles.  
+  - `core` : entités de base (`Succursale`).  
+  - `clients` : gestion des clients.  
+  - `assurances` : gestion des contrats.  
+
+- Utilisation de l’ORM Django pour la création des modèles et migrations.  
+- Sérialiseurs DRF (`Serializers`) pour exposer les données JSON.  
+- Vues DRF (`ViewSets`, `GenericAPIView`) pour gérer les opérations CRUD.  
+- Permissions personnalisées pour restreindre l’accès par rôle et succursale.
+
+### 7.2 Sécurité et validations
+
+- Validation des données côté back-end (ex : formats d’email, cohérence dates début/fin de contrat).  
+- Logs des actions importantes (création/suppression de contrats, etc.).  
+- Gestion des erreurs standardisées (codes HTTP 400, 401, 403, 404, 500).
+
+---
+
+## 8. Exigences non fonctionnelles
+
+- **Performance** :
+  - Réponses API en temps raisonnable (< 1 s pour la majorité des requêtes).  
+  - Pagination obligatoire pour les listes volumineuses.
+
+- **Sécurité** :
+  - Utilisation du protocole **HTTPS** en production.  
+  - Mots de passe hachés (standard Django).  
+  - Gestion des rôles et permissions stricte.
+
+- **Évolutivité** :
+  - Possibilité d’ajouter de nouvelles succursales sans modification majeure.  
+  - Ajout futur de nouveaux modules (ex : sinistres, paiements).
+
+- **Maintenabilité** :
+  - Code structuré par modules/app Django.  
+  - Convention de nommage claire.  
+  - Documentation minimale (README, commentaires, doc API).
+
+- **Sauvegarde et restauration** :
+  - Politique de sauvegarde régulière de la base de données.  
+  - Plan de restauration en cas d’incident.
+
+---
+
+## 9. Livrables attendus
+
+- Code source complet du **back-end Django** (modèles, vues, API, tests de base).  
+- Code source complet du **front-end React** (composants, pages, services API).  
+- Script de configuration / documentation d’installation (README) :  
+  - Prérequis (Python, Node.js, PostgreSQL, etc.).  
+  - Commandes pour lancer le projet en développement.  
+- Schéma de base de données (fichier image ou export).  
+- Documentation fonctionnelle succincte (manuel utilisateur de base).

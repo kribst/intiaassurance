@@ -1,0 +1,38 @@
+{% extends "gestion/base.html" %}
+
+{% block title %}Assurances{% endblock %}
+
+{% block content %}
+<h1>Contrats d’assurance</h1>
+<a href="{% url 'assurance_create' %}" class="btn btn-primary mb-3">Nouveau contrat</a>
+
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Numéro</th>
+      <th>Client</th>
+      <th>Succursale</th>
+      <th>Type</th>
+      <th>Statut</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for contrat in assurances %}
+    <tr>
+      <td>{{ contrat.numero_contrat }}</td>
+      <td>{{ contrat.client }}</td>
+      <td>{{ contrat.succursale }}</td>
+      <td>{{ contrat.get_type_assurance_display }}</td>
+      <td>{{ contrat.get_statut_display }}</td>
+      <td>
+        <a href="{% url 'assurance_update' contrat.pk %}" class="btn btn-sm btn-secondary">Modifier</a>
+        <a href="{% url 'assurance_delete' contrat.pk %}" class="btn btn-sm btn-danger">Supprimer</a>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6">Aucun contrat.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

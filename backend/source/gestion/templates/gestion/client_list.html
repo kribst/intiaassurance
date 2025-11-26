@@ -1,0 +1,38 @@
+{% extends "gestion/base.html" %}
+
+{% block title %}Clients{% endblock %}
+
+{% block content %}
+<h1>Clients</h1>
+<a href="{% url 'client_create' %}" class="btn btn-primary mb-3">Nouveau client</a>
+
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Nom</th>
+      <th>Prénom</th>
+      <th>Type</th>
+      <th>Succursale</th>
+      <th>Actif</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for client in clients %}
+    <tr>
+      <td>{{ client.nom }}</td>
+      <td>{{ client.prenom }}</td>
+      <td>{{ client.get_type_client_display }}</td>
+      <td>{{ client.succursale }}</td>
+      <td>{{ client.actif|yesno:"Oui,Non" }}</td>
+      <td>
+        <a href="{% url 'client_update' client.pk %}" class="btn btn-sm btn-secondary">Modifier</a>
+        <a href="{% url 'client_delete' client.pk %}" class="btn btn-sm btn-danger">Supprimer</a>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6">Aucun client.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
