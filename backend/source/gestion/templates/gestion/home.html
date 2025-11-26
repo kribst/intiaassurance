@@ -1,15 +1,173 @@
 {% extends "gestion/base.html" %}
 
-{% block title %}Accueil - INTIA{% endblock %}
+{% block title %}Tableau de bord - INTIA{% endblock %}
 
 {% block content %}
-<h1>INTIA ASSURANCE</h1>
-<p>Bienvenue dans l'application de gestion des clients et contrats d’assurance.</p>
-<ul>
-  <li><a href="{% url 'client_list' %}">Gérer les clients</a></li>
-  <li><a href="{% url 'assurance_list' %}">Gérer les contrats d’assurance</a></li>
-</ul>
-{% endblock %}
+<style>
+  .home-hero {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 2rem 0;
+  }
 
-</body>
-</html>
+  .home-hero h1 {
+    font-size: 3rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .home-hero p {
+    font-size: 1.25rem;
+    color: var(--text-secondary);
+    margin-bottom: 0;
+  }
+
+  .home-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .home-card {
+    background: white;
+    border-radius: var(--border-radius-large);
+    padding: 2.5rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .home-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+
+  .home-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 8px 30px rgba(102, 126, 234, 0.25);
+    border-color: var(--primary-color);
+  }
+
+  .home-card:hover::before {
+    transform: scaleX(1);
+  }
+
+  .home-card-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: var(--border-radius);
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    font-size: 2rem;
+    color: white;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  }
+
+  .home-card h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+  }
+
+  .home-card p {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 0;
+  }
+
+  .home-card-arrow {
+    position: absolute;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.3s ease;
+  }
+
+  .home-card:hover .home-card-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .home-card {
+    animation: fadeInUp 0.6s ease-out;
+  }
+
+  .home-card:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  @media (max-width: 768px) {
+    .home-hero h1 {
+      font-size: 2rem;
+    }
+
+    .home-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="home-hero">
+  <h1>Tableau de bord</h1>
+  <p>Gérez efficacement vos clients et contrats d'assurance</p>
+</div>
+
+<div class="home-cards">
+  <a href="{% url 'client_list' %}" class="home-card">
+    <div class="home-card-icon">👥</div>
+    <h2>Gestion des clients</h2>
+    <p>Consultez, ajoutez et modifiez les informations de vos clients.</p>
+    <div class="home-card-arrow">→</div>
+  </a>
+
+  <a href="{% url 'assurance_list' %}" class="home-card">
+    <div class="home-card-icon">📋</div>
+    <h2>Gestion des contrats</h2>
+    <p>Suivez tous vos contrats d'assurance. Créez de nouveaux contrats et gérez les informations importantes.</p>
+    <div class="home-card-arrow">→</div>
+  </a>
+</div>
+{% endblock %}

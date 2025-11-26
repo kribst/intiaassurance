@@ -196,14 +196,7 @@ pip install django-health-check
 - ✅ Alertes en temps réel
 - ✅ Gratuit jusqu'à 5K événements/mois
 
-**Configuration** :
-```bash
-pip install sentry-sdk
-```
 
-#### Option 2 : Rollbar
-
-Alternative à Sentry avec fonctionnalités similaires.
 
 ### 4.4 Monitoring système
 

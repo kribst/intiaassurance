@@ -3,22 +3,251 @@
 {% block title %}Connexion - INTIA Assurance{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-4">
-    <h1 class="mb-4 text-center">INTIA ASSURANCE</h1>
-    <h3 class="mb-3 text-center">Connexion</h3>
+<style>
+  /* Variables de couleurs pour uniformité */
+  :root {
+    --primary-color: #667eea;
+    --secondary-color: #764ba2;
+    --text-primary: #495057;
+    --text-secondary: #6c757d;
+    --border-color: #e9ecef;
+    --error-color: #dc3545;
+    --error-bg: #fee;
+    --error-text: #c33;
+    --border-radius: 10px;
+    --border-radius-large: 20px;
+    --transition: all 0.3s ease;
+  }
+
+  /* Masquer la navigation sur la page de connexion */
+  body > nav {
+    display: none;
+  }
+
+  /* Retirer le padding du body pour la page de connexion */
+  body {
+    padding: 0 !important;
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  /* Retirer le container Bootstrap pour la page de connexion */
+  body > .container {
+    padding: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  /* Container principal - couvre toute la page */
+  .login-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    padding: 2rem;
+    z-index: 1;
+    margin: 0;
+  }
+  
+  /* Carte de connexion */
+  .login-card {
+    background: white;
+    border-radius: var(--border-radius-large);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    padding: 3rem;
+    width: 100%;
+    max-width: 450px;
+    animation: fadeInUp 0.6s ease-out;
+  }
+  
+  /* Animation d'entrée */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* En-tête */
+  .login-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  
+  .login-header h1 {
+    color: var(--primary-color);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    letter-spacing: 1px;
+  }
+  
+  .login-header h3 {
+    color: var(--text-secondary);
+    font-size: 1.5rem;
+    font-weight: 400;
+    margin-bottom: 1rem;
+  }
+  
+  .login-header hr {
+    border-top: 2px solid var(--border-color);
+    opacity: 0.3;
+    margin: 1.5rem 0;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+  }
+  
+  .login-header h4 {
+    color: var(--text-secondary);
+    font-weight: 300;
+    font-size: 1.2rem;
+    margin-bottom: 0;
+  }
+  
+  /* Groupes de formulaire */
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+  
+  .form-group label {
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    display: block;
+    font-size: 0.95rem;
+  }
+  
+  /* Champs de saisie */
+  .form-control,
+  .login-card input[type="text"],
+  .login-card input[type="password"],
+  .login-card input {
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    transition: var(--transition);
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  .form-control:focus,
+  .login-card input[type="text"]:focus,
+  .login-card input[type="password"]:focus,
+  .login-card input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    outline: none;
+  }
+  
+  /* Bouton de connexion */
+  .btn-login {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    border: none;
+    border-radius: var(--border-radius);
+    padding: 0.875rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: white;
+    width: 100%;
+    margin-top: 1rem;
+    transition: var(--transition);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    cursor: pointer;
+  }
+  
+  .btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    color: white;
+  }
+  
+  .btn-login:active {
+    transform: translateY(0);
+  }
+  
+  /* Message d'erreur */
+  .alert-danger {
+    border-radius: var(--border-radius);
+    border: none;
+    background-color: var(--error-bg);
+    color: var(--error-text);
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border-left: 4px solid var(--error-color);
+  }
+  
+  /* Texte d'aide */
+  .form-text {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+    display: block;
+  }
+  
+  /* Messages d'erreur des champs */
+  .text-danger {
+    color: var(--error-color);
+    font-size: 0.875rem;
+    margin-top: 0.5rem;
+  }
+  
+  /* Ajustements pour les formulaires Django */
+  .login-card form p {
+    margin-bottom: 0;
+  }
+  
+  .login-card form input {
+    margin-top: 0.5rem;
+  }
+</style>
+
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <h1>INTIA</h1>
+      <h3>ASSURANCE</h3>
+      <hr>
+      <h4>Connexion</h4>
+    </div>
 
     {% if form.errors %}
       <div class="alert alert-danger">
-        Nom d'utilisateur ou mot de passe incorrect.
+        <strong>⚠️</strong> Nom d'utilisateur ou mot de passe incorrect.
       </div>
     {% endif %}
 
     <form method="post" novalidate>
       {% csrf_token %}
-      {{ form.as_p }}
-      <!-- PAS de champ hidden "next" ici -->
-      <button type="submit" class="btn btn-primary w-100 mt-2">Se connecter</button>
+      
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}
+            <small class="form-text">{{ field.help_text }}</small>
+          {% endif %}
+          {% if field.errors %}
+            <div class="text-danger small mt-1">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-login">
+        Se connecter
+      </button>
     </form>
   </div>
 </div>
